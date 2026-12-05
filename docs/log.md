@@ -58,6 +58,7 @@ needed, then delete the marker.
 ## 2026-12-05
 - Decided not to finish run 2: the run-1 final policy already passed the stronger checks, and run 1 had shown every single removal of a kept permission failing, so a stronger check set cannot enlarge the removable set.
 - Added the HTML report generator (host/secforge/report.py) and built the run-1 report: 17 of 28 removed; unique permission entries 224 -> 207; privileged static abilities 129 -> 118.
+Captured secpol output on the compiled policies of the full and minimized images (docs/evidence-secpol.txt)
 
 ## Status
 | Item | State |

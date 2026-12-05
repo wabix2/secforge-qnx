@@ -1,0 +1,28 @@
+SECPOL EVIDENCE - 2026-12-05
+QNX 8.0 in QEMU on Windows. Commands typed at the serial console (type console_t).
+Screenshots: evidence/secpol/
+
+A. Full policy image (policy-merged.txt), 8:44 AM
+# secpol -f ability -a mac_policy
+SECPOL_BLOB_PMR
+console_t  crc:9289be60
+    MAC_POLICY allow root inherit lock
+
+B. Minimized policy image (evidence/run1/policy-minimized.txt), 8:51 AM
+# secpol -f ability -a mac_policy
+SECPOL_BLOB_PMR
+(no type has MAC_POLICY)
+# secpol -f capability -t console_t
+console_t  crc:6f1ff2d
+    SPAWN, FORK, PROT_EXEC, PGRP, MAP_FIXED, RCONSTRAINT, PUBLIC_CHANNEL,
+    RUNSTATE_BURST, PROT_WRITE_AND_EXEC, UNTRUSTED_EXEC, SIGEV_THREAD:
+        allow root non-root inherit lock
+    CHANNEL_CONNECT subrange 2-2 (devb_t), 22-22 (random_t)
+    EOL deny
+
+What this shows
+- mac_policy (permission to change the enforced security policy) is in the compiled
+  console_t policy before minimization and absent after.
+- spawn and fork remain granted after their policy-text entries were removed,
+  so those entries were redundant (QNX grants non-privileged abilities by default).
+- Not captured: the full-policy output of "secpol -f capability -t console_t".
