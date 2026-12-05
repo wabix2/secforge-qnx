@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SecForge-QNX run report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;line-height:1.45;color:#1b1b1b;background:#fff}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border:1px solid #ccc;padding:.4rem .55rem;text-align:left;vertical-align:top}
+th{background:#f1f1f1} code{font-size:.85rem} .box{background:#f6f8fa;border:1px solid #ddd;padding:.7rem 1rem;border-radius:6px}
+@media (prefers-color-scheme: dark){body{background:#111;color:#e8e8e8}th{background:#222}th,td{border-color:#444}.box{background:#1a1a1a;border-color:#444}}
+</style></head><body>
+<h1>SecForge-QNX run report</h1>
+<p>Test-guided least-privilege minimization of a QNX 8.0 security policy.
+Each removal was kept only if a rebuilt image booted, the legitimate checks passed and the attack checks were still denied.</p>
+<div class="box"><b>Result:</b> 17 of 28 suspect permissions removed,
+11 required.<br>
+Permission entries (unique): 224 before, 207 after.
+Privileged static abilities: 129 before, 118 after.<br>
+59 trials: 9 passed, 12 rejected by the QNX policy compiler,
+38 booted but SSH never answered, 0 other failures; 2.15 hours of trials.</div>
+<h2>Removed (still passed every check)</h2>
+<table><tr><th>Permission</th><th>Class (QNX docs)</th><th>What it allows</th><th></th></tr>
+<tr><td><code>console_t mac_policy</code></td><td>privileged</td><td>Change the security policy that the kernel enforces.</td><td></td></tr>
+<tr><td><code>console_t able_create</code></td><td>privileged</td><td>Allocate permanent identifiers for new named abilities.</td><td></td></tr>
+<tr><td><code>console_t spawn</code></td><td>not privileged</td><td>Spawn processes with exec/spawn/posix_spawn.</td><td></td></tr>
+<tr><td><code>console_t fork</code></td><td>not privileged</td><td>Create a process with fork().</td><td></td></tr>
+<tr><td><code>console_t xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48</code></td><td>privileged</td><td>Read information about other processes (/proc/&lt;pid&gt;/*, except as).</td><td></td></tr>
+<tr><td><code>user_root_t xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48</code></td><td>privileged</td><td>Read information about other processes (/proc/&lt;pid&gt;/*, except as).</td><td></td></tr>
+<tr><td><code>io_sock_t able_create</code></td><td>privileged</td><td>Allocate permanent identifiers for new named abilities.</td><td></td></tr>
+<tr><td><code>qconn_t xprocess_debug:29</code></td><td>privileged</td><td>Open another process&#x27;s /proc as/ctl file for writing (needed to debug it).</td><td></td></tr>
+<tr><td><code>qconn_t xprocess_mem_read:29</code></td><td>privileged</td><td>Open another process&#x27;s /proc as file for reading (core files, debugging, full pidin).</td><td></td></tr>
+<tr><td><code>qconn_t network/jailroot</code></td><td>custom ability</td><td>Use the root network jail.</td><td></td></tr>
+<tr><td><code>io_usb_t xprocess_mem_read:33</code></td><td>privileged</td><td>Open another process&#x27;s /proc as file for reading (core files, debugging, full pidin).</td><td></td></tr>
+<tr><td><code>io_usb_t xprocess_query:44</code></td><td>privileged</td><td>Read information about other processes (/proc/&lt;pid&gt;/*, except as).</td><td></td></tr>
+<tr><td><code>pci_server_t xprocess_query:34</code></td><td>privileged</td><td>Read information about other processes (/proc/&lt;pid&gt;/*, except as).</td><td></td></tr>
+<tr><td><code>dhcpcd_t spawn</code></td><td>not privileged</td><td>Spawn processes with exec/spawn/posix_spawn.</td><td></td></tr>
+<tr><td><code>dhcpcd_t fork</code></td><td>not privileged</td><td>Create a process with fork().</td><td></td></tr>
+<tr><td><code>dumper_t dumper</code></td><td>-</td><td></td><td></td></tr>
+<tr><td><code>mqueue_t confset:19-20,32</code></td><td>privileged</td><td>Set configuration strings with confstr().</td><td></td></tr></table>
+<h2>Kept (removing it broke something)</h2>
+<table><tr><th>Permission</th><th>Class (QNX docs)</th><th>What it allows</th><th>Why it is required</th></tr>
+<tr><td><code>pci_server_t mem_peer:33</code></td><td>privileged</td><td>Manipulate a peer process&#x27;s memory.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>dhcpcd_t network/privport</code></td><td>custom ability</td><td>Bind privileged (low) ports.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>dhcpcd_t network/rawsocket</code></td><td>custom ability</td><td>Open raw sockets (ping, etc.).</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>dhcpcd_t network/admin</code></td><td>custom ability</td><td>Network administration (create interfaces, sysctl).</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>dhcpcd_t network/jailroot</code></td><td>custom ability</td><td>Use the root network jail.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>sshd_t network/privport</code></td><td>custom ability</td><td>Bind privileged (low) ports.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>sshd_t network/jailroot</code></td><td>custom ability</td><td>Use the root network jail.</td><td>QNX rejects the policy at build time without it: type &#x27;sshd_t&#x27; cannot be granted ability &#x27;settypeid:user_root_t&#x27; as it would gain abilities:</td></tr>
+<tr><td><code>sshd_t chroot:0</code></td><td>privileged</td><td>Change the process&#x27;s root directory.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>sshd_t gain_priv:setuid,setgid,channel_connect</code></td><td>-</td><td></td><td>QNX rejects the policy at build time without it: type &#x27;sshd_t&#x27; cannot be granted ability &#x27;settypeid:sshd_t__privsep&#x27; as it would gain abilities:</td></tr>
+<tr><td><code>sshd_t settypeid:user_root_t</code></td><td>privileged</td><td>Start a process with, or switch to, a given security type.</td><td>image boots but SSH login stops working without it</td></tr>
+<tr><td><code>user_root_t network/jailroot</code></td><td>custom ability</td><td>Use the root network jail.</td><td>image boots but SSH login stops working without it</td></tr></table>
+<h2>How to read this honestly</h2>
+<p>"Removed" means unneeded for the tested workload (the checks listed in the README: boot, SSH login, file write and read,
+<code>ls</code>, <code>pidin</code>, and two attacks that must be denied). It does not prove a permission is unnecessary
+for every workload. QNX's own example output shows that non-privileged abilities such as spawn and fork are granted by default,
+so removing them is policy cleanup rather than tightening; removing privileged abilities is the security gain.
+The candidate list is a shortlist chosen by reading the policy, not the whole policy.</p>
+</body></html>
