@@ -17,7 +17,7 @@ Target: QNX SDP 8.0 (QNX Everywhere), QEMU x86_64, Windows host.
   129 before, 118 after. Removed privileged abilities include `mac_policy` and
   `able_create` (console_t, io_sock_t), `xprocess_debug` / `xprocess_mem_read`
   (qconn_t, io_usb_t) and broad `xprocess_query` ranges.
-  - Of the 17 removals, 11 are privileged abilities (the security gain). 4 are `spawn`
+- Of the 17 removals, 11 are privileged abilities (the security gain). 4 are `spawn`
   and `fork` on `console_t` and `dhcpcd_t`: non-privileged abilities that QNX's own
   documentation example shows granted by default, so those are cleanup, not
   tightening. The other 2 are a custom ability (`qconn_t network/jailroot`) and
@@ -45,8 +45,10 @@ policy; each candidate is tested, not assumed. See `docs/log.md` for the full hi
 ## Requirements (Windows)
 - QNX SDP 8.0 from QNX Everywhere (qcc, mkqnximage, secpolcompile)
 - QEMU 11 for Windows, Python 3.13, an SSH key (~/.ssh/id_ed25519)
-- A helper `C:\qnxvm\env.bat` that runs `qnxsdp-env.bat`, adds QEMU to PATH and
-  sets MKFS_PATH (paths are constants in `host/secforge/runner.py` and `probe.py`)
+- A helper `C:\qnxvm\env.bat` that sets up the QNX tools, adds QEMU to PATH and
+  sets MKFS_PATH. A copy is in `scripts/env.bat`: copy it to that location and edit
+  the paths for your machine (paths are constants in `host/secforge/runner.py` and
+  `probe.py`)
 - Ports 2222 (SSH) and 5555 (serial) free; run only one VM at a time
 
 ## Usage
@@ -67,6 +69,7 @@ Results are saved after every trial, so an interrupted run resumes when repeated
 - `host/secforge/probe.py` - headless QEMU boot, SSH and serial-console checks
 - `host/secforge/automin.py`, `trial.py`, `cli.py`, `report.py` - command line tools
 - `candidates.txt` - permissions to test
+- `scripts/env.bat` - example environment helper (QNX tools, QEMU, MKFS_PATH)
 - `evidence/policies/` - baseline, generated update and merged policy
 - `evidence/run1/` - result.json, trial log, minimized policy, HTML report
 - `docs/log.md` - engineering log; `docs/evidence-run1.txt`, `docs/evidence-run2.txt`
