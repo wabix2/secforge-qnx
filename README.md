@@ -17,8 +17,11 @@ Target: QNX SDP 8.0 (QNX Everywhere), QEMU x86_64, Windows host.
   129 before, 118 after. Removed privileged abilities include `mac_policy` and
   `able_create` (console_t, io_sock_t), `xprocess_debug` / `xprocess_mem_read`
   (qconn_t, io_usb_t) and broad `xprocess_query` ranges.
-- 6 of the removals (`spawn`, `fork`) are non-privileged abilities that QNX's own
-  documentation example shows granted by default, so they are cleanup, not tightening.
+  - Of the 17 removals, 11 are privileged abilities (the security gain). 4 are `spawn`
+  and `fork` on `console_t` and `dhcpcd_t`: non-privileged abilities that QNX's own
+  documentation example shows granted by default, so those are cleanup, not
+  tightening. The other 2 are a custom ability (`qconn_t network/jailroot`) and
+  `dumper_t dumper`.
 - 12 of the failed trials were rejected by QNX's policy compiler: a type cannot be
   allowed to switch to another type (`settypeid`) that holds abilities it lacks.
   SecForge finds these dependencies automatically.
